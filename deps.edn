@@ -1,0 +1,35 @@
+{:paths ["src" "resources"]
+
+ :deps
+ {org.clojure/clojure              {:mvn/version "1.12.0"}
+
+  ;; Web Server & Routing
+  ring/ring-core                   {:mvn/version "1.13.0"}
+  ring/ring-jetty-adapter          {:mvn/version "1.13.0"}
+  ring/ring-devel           {:mvn/version "1.12.1"}
+  metosin/reitit-ring              {:mvn/version "0.11.0"}
+  metosin/reitit-spec              {:mvn/version "0.11.0"}
+  metosin/reitit-middleware        {:mvn/version "0.11.0"}
+
+  ;; HTML Templating
+  hiccup/hiccup                    {:mvn/version "2.0.0-RC3"}
+
+  ;; Database (PostgreSQL + Connection Pooling + SQL Builder)
+  com.github.seancorfield/next.jdbc {:mvn/version "1.3.981"}
+  com.github.seancorfield/honeysql  {:mvn/version "2.6.1196"}
+  com.zaxxer/HikariCP               {:mvn/version "6.2.1"}
+  org.postgresql/postgresql         {:mvn/version "42.7.4"}}
+
+  :aliases
+ {;; Start backend server (production): clojure -M:run
+  :run  {:main-opts ["-m" "veloflux.core"]}
+
+  ;; Start backend server with auto-reloading: clojure -M:dev
+  :dev  {:extra-deps {ring/ring-devel {:mvn/version "1.13.0"}}
+         :main-opts  ["-m" "veloflux.core" "dev"]}
+
+  ;; Watch ClojureScript build: clojure -M:cljs watch app
+  :cljs {:extra-deps {thheller/shadow-cljs {:mvn/version "2.28.18"}}
+         :main-opts  ["-m" "shadow.cljs.devtools.cli"]}}
+}
+

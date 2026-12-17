@@ -1,0 +1,39 @@
+# Clojure & JVM
+/target/
+.cpcache/
+pom.xml
+pom.xml.asc
+hs_err_pid*
+
+# shadow-cljs & Node
+/.shadow-cljs/
+/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Ignore shadow-cljs compiled output & dev runtime, keep vendor files like htmx.min.js
+/resources/public/js/main.js
+/resources/public/js/cljs-runtime/
+/public/js/main.js
+/public/js/cljs-runtime/
+
+
+# REPL, Linters & Editor caches
+.nrepl-port
+.clj-kondo/.cache/
+.lsp/.cache/
+
+# Emacs backup, lock & autosave files
+*~
+\#*\#
+.\#*
+*.elc
+.dir-locals.el
+
+# Local environment & secrets
+.env
+.env.local
+
+# macOS
+.DS_Store
