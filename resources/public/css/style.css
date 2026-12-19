@@ -66,7 +66,71 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Top Navigation Bar */
+h1, h2, h3 {
+  margin: 0 0 16px;
+  font-weight: 600;
+  color: var(--marina-navy);
+}
+
+h1 {
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+hr {
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--border-color);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+  box-sizing: border-box;
+  font: inherit; /* Inherits font-family, size, weight, and line-height */
+  
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-strong, #d1d5db);
+  border-radius: 6px;
+  
+  /* Removes default iOS/Safari inner shadows and rounded corners */
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input::placeholder {
+  opacity: 1; /* Firefox lowers placeholder opacity by default */
+}
+
+button {
+  display: inline-block;
+  outline: 0;
+  cursor: pointer;
+  padding: 0.5rem 1.0rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  vertical-align: middle;
+  border: 2px solid;
+  border-radius: 0.5rem;
+  color: var(--text-main);
+  background-color: var(--primary-bg-color);
+  border-color: var(--secondary-bg-color);
+  box-shadow: rgba(27, 31, 35, 0.04) 0px 1px 0px 0px, rgba(255, 255, 255, 0.25) 0px 1px 0px 0px inset;
+  transition: 0.15s ease;
+  transition-property: color, background-color, border-color;
+
+  &:hover {
+     background-color: var(--primary-lighter-bg-color);
+     border-color: var(-primary-accent-bg-color);
+     /* font-weight: 800; */
+  
+  }              
+}
+
+/* ===================================
+   Top Navigation Bar
+   =================================== */
 .topbar {
   display: flex;
   align-items: center;
@@ -78,31 +142,59 @@ body {
   border-bottom: 2px solid var(--marina-earth);
 }
 
+.topbar nav {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 1.5em;
+}
+
+.topbar li {
+    list-style: none;
+}
+
 .topbar strong {
   font-family: var(--font-data);
-  font-size: 15px;
+  font-size: 25px;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--marina-cream);
 }
 
-/* Main Container */
-.container {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 24px;
+/* ===================================
+   Landing
+   =================================== */
+.landing {
+    height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+
+    & .landing-content {
+	display: grid;
+	align-content: start;
+	grid-template-columns: 1fr;
+	margin-top: 90px;
+	padding: 10px 20px;
+    }
+
+    & .landing-hero {
+	background-image: url("/images/bryce.png");
+	background-size: cover;
+	background-position: center;
+    }
 }
 
-h1, h2, h3 {
-  margin: 0 0 16px;
-  font-weight: 600;
-  color: var(--marina-navy);
-}
-
-h1 {
-  font-size: 16px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+.landing form {
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 1em;
+   > p {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25em;
+    }
 }
 
 /* Telemetry Table (IBM Plex Sans + Tabular Figures) */

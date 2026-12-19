@@ -7,11 +7,15 @@
 (defonce system (atom nil))
 
 (defn make-handler [ds dev?]
-  (let [base-handler (fn [req] ((routes/app ds) req))]
-    (if dev?
-      (let [wrap-reload (requiring-resolve 'ring.middleware.reload/wrap-reload)]
-        (wrap-reload base-handler {:dirs ["src"]}))
-      base-handler)))
+  (if dev?
+    (let [wrap-reload   (requiring-resolve 'ring.middleware.reload/wrap-reload)
+          wrap-no-cache (requiring-resolve 'veloflux.dev.reload/wrap-no-cache)
+          dev-handler   (fn [req] ((routes/app ds) req))]
+      (-> dev-handler
+          (wrap-reload {:dirs ["src"]})
+          (wrap-no-cache)))
+    (routes/app ds)))
+
 
 (defn start!
   ([] (start! false))

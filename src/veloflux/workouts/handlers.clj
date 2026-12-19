@@ -110,8 +110,7 @@
 
 
 (defn routes [ds]
-  [["/"                  {:get  {:handler (list-workouts ds)}}]
-   ["/upload"            {:post {:middleware [multipart/wrap-multipart-params]
+  [["/upload"            {:post {:middleware [multipart/wrap-multipart-params]
                                  :handler    (upload-fit-handler ds)}}]
    ["/workouts/:id"      {:get  {:handler (show-workout ds)}
                           :post {:handler (update-title ds)}}]
