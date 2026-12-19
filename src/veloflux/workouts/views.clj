@@ -61,22 +61,36 @@
      (when (seq notes)
        [:p {:style "margin: 0; color: var(--text-muted); font-size: 13px;"} notes])]))
 
+(defn upload-form
+  ([] (upload-form nil))
+  ([error-msg]
+   [:form {:id          "fit-upload-form"
+           :class       "fit-upload-form"
+           :hx-post     "/upload"
+           :hx-encoding "multipart/form-data"
+           :hx-target   "#fit-upload-form"
+           :hx-swap     "outerHTML"}
+    [:label {:class "btn-upload"}
+     [:span "+ Import .FIT"]
+     [:input {:type     "file"
+              :name     "fit-file"
+              :accept   ".fit"
+              :required true
+              :onchange "this.form.requestSubmit()"}]]
+    [:span {:class "htmx-indicator upload-spinner"} "Parsing..."]
+    (when error-msg
+      [:span {:class "upload-error"} error-msg])]))
+
 (defn dashboard-section [workouts]
-  [:section
-   [:h1 "Recent Workouts"]
-   (if (seq workouts)
-     [:table.telemetry-table
-      [:thead
-       [:tr [:th "Date"] [:th "Title"] [:th "Duration"] [:th "Avg Power"] [:th "TSS"]]]
-      [:tbody
-       (for [{:keys [id title workout-date duration-seconds avg-power tss]} workouts]
-         [:tr {:id        (str "workout-row-" id)
-               :hx-get    (str "/workouts/" id)
-               :hx-target "#workout-detail"}
-          [:td (str workout-date)]
-          [:td title]
-          [:td (quot (or duration-seconds 0) 60) "m"]
-          [:td (or avg-power "—") " W"]
-          [:td (or tss "—")]])]]
-     [:p "No workouts logged yet."])
-   [:div#workout-detail]])
+  [:section {:id         "workouts-list"
+             :hx-get     "/"
+             :hx-select  "#workouts-list"
+             :hx-target  "#workouts-list"
+             :hx-trigger "workout-uploaded from:body"
+             :hx-swap    "outerHTML"}
+   [:header {:class "workouts-header"}
+    [:h1 "Recent Workouts"]
+    (upload-form)]
+   ;; ... keep your existing table / empty-state rendering here ...
+   ])
+

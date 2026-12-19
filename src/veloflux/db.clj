@@ -1,6 +1,7 @@
 (ns veloflux.db
   (:require [honey.sql :as sql]
             [next.jdbc :as jdbc]
+            [next.jdbc.date-time]
             [next.jdbc.connection :as connection]
             [next.jdbc.result-set :as rs])
   (:import [com.zaxxer.hikari HikariDataSource]))

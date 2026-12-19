@@ -1,16 +1,6 @@
 (ns veloflux.ui.layout
   (:require [hiccup2.core :as h]))
 
-(defn html-response [hiccup-body]
-  {:status  200
-   :headers {"Content-Type" "text/html; charset=utf-8"}
-   :body    (str "<!DOCTYPE html>" (h/html hiccup-body))})
-
-(defn fragment-response [hiccup-body]
-  {:status  200
-   :headers {"Content-Type" "text/html; charset=utf-8"}
-   :body    (str (h/html hiccup-body))})
-
 (defn page [title & content]
   [:html {:lang "en"}
    [:head
