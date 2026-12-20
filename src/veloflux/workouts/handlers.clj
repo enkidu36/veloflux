@@ -98,16 +98,15 @@
                                {:builder-fn rs/as-unqualified-lower-maps})]
 
                   (jdbc/execute-one!
- tx
- (sql/format
-  {:insert-into :workout-telemetry
-   :values      [{:workout-id (:id workout)
-                  :streams    (streams->jsonb streams)}]}))
+                   tx
+                   (sql/format
+                    {:insert-into :workout-telemetry
+                     :values      [{:workout-id (:id workout)
+                                    :streams    (streams->jsonb streams)}]}))
 
                   (fit-storage/archive-fit-file! user-id fit-bytes file-hash)))
               (-> (http/fragment-response (views/upload-form))
                   (http/hx-trigger "workout-uploaded")))))))))
-
 
 (defn routes [ds]
   [["/upload"            {:post {:middleware [multipart/wrap-multipart-params]

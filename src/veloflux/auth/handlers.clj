@@ -3,12 +3,16 @@
             [honey.sql :as sql]
             [next.jdbc :as jdbc]
             [next.jdbc.result-set :as rs]
-            [veloflux.http.response :as http]
+            [veloflux.auth.specs :as auth-specs]
             [veloflux.auth.views.landing :as auth]
+            [veloflux.http.response :as http]
             [veloflux.ui.layout :as ui]
+            [veloflux.validation :as v]
+            [veloflux.ui.home :as home-ui]
             [veloflux.workouts.db :as wdb]
             [veloflux.workouts.views :as workout-views])
-  (:import [java.time LocalDate]))
+  (:import [java.time LocalDate]
+           [org.postgresql.util PSQLException]))
 
 (defonce current-user (atom nil))
 
@@ -37,49 +41,77 @@
   (fn [req]
     (render-auth req "Create Profile" (auth/create-profile))))
 
+(def ^:private user-columns
+  [:id [:display-name :name] :email :birthday :current-ftp :weight-kg :max-hr])
+
 (defn handle-login [ds]
   (fn [req]
-    (let [email (some-> (get-in req [:form-params "email"]) str/trim str/lower-case)
-          user  (jdbc/execute-one!
-                 ds
-                 (sql/format {:select [:id :name :email]
-                              :from   [:user-profile]
-                              :where  [:= :email email]})
-                 {:builder-fn rs/as-unqualified-lower-maps})]
-      (if user
-        (do
-          (reset! current-user user)
-          (http/hx-redirect "/"))
+    (let [params (-> (:form-params req)
+                     v/normalize-params
+                     (update :email #(some-> % str/lower-case)))]
+      (if-let [errors (v/validate-form ::auth-specs/sign-in-form
+                                       params
+                                       auth-specs/error-messages)]
         (http/fragment-response
-         [:p.error "No profile found for that email. Click \"Create a profile\" below."])))))
+         (auth/sign-in-form {:values params :errors errors}))
+        (if-let [user (jdbc/execute-one!
+                       ds
+                       (sql/format {:select user-columns
+                                    :from   [:users]
+                                    :where  [:= :email (:email params)]})
+                       {:builder-fn rs/as-unqualified-lower-maps})]
+          (do
+            (reset! current-user user)
+            (http/hx-redirect "/"))
+          (http/fragment-response
+           (auth/sign-in-form
+            {:values params
+             :errors {:email "No profile found for that email. Click \"Create a profile\" below."}})))))))
 
 (defn handle-save-profile [ds]
   (fn [req]
-    (let [name-str (some-> (get-in req [:form-params "name"]) str/trim)
-          email    (some-> (get-in req [:form-params "email"]) str/trim str/lower-case)
-          bday-str (get-in req [:form-params "birthday"])]
-      (if (or (str/blank? name-str) (str/blank? email) (str/blank? bday-str))
-        (http/fragment-response [:p.error "Please fill in all fields."])
+    (let [params (-> (:form-params req)
+                     v/normalize-params
+                     (update :email #(some-> % str/lower-case)))]
+      (if-let [errors (v/validate-form ::auth-specs/create-profile-form
+                                       params
+                                       auth-specs/error-messages)]
+        (http/fragment-response
+         (auth/create-profile-form {:values params :errors errors}))
         (try
           (let [user (jdbc/execute-one!
                       ds
-                      (sql/format {:insert-into :user-profile
-                                   :values      [{:name     name-str
-                                                  :email    email
-                                                  :birthday (LocalDate/parse bday-str)}]
-                                   :returning   [:id :name :email]})
+                      (sql/format {:insert-into :users
+                                   :values      [{:display-name (:name params)
+                                                  :email        (:email params)
+                                                  :birthday     (LocalDate/parse (:birthday params))}]
+                                   :returning   user-columns})
                       {:builder-fn rs/as-unqualified-lower-maps})]
             (reset! current-user user)
             (http/hx-redirect "/"))
-          (catch org.postgresql.util.PSQLException e
+          (catch PSQLException e
             (if (= "23505" (.getSQLState e))
-              (http/fragment-response [:p.error "An account with that email already exists."])
+              (http/fragment-response
+               (auth/create-profile-form
+                {:values params
+                 :errors {:email "An account with that email already exists."}}))
               (throw e))))))))
+
 
 (defn handle-logout []
   (fn [_req]
     (reset! current-user nil)
     (http/hx-redirect "/")))
+
+(defn home [ds]
+  (fn [_req]
+    (if-let [user @current-user]
+      (let [workouts (wdb/list-recent ds 5)]
+        (http/html-response
+         (ui/page "Home" (home-ui/home-section user workouts))))
+      (http/html-response
+       (ui/page "Sign In" (auth/landing (auth/sign-in)))))))
+
 
 (defn routes [ds]
   [["/"             {:get  {:handler (home ds)}}]

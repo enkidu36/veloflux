@@ -40,7 +40,7 @@
   --zone-2: #5b9bd5; /* Endurance (harmonizes with #B5D2E6) */
   --zone-3: #2a8c7a; /* Tempo */
   --zone-4: #c97a2b; /* Threshold (harmonizes with #805232) */
-  --zone-5: #c94040; /* VO2 Max */
+  --zone-5: #c94040; /* VO2 Max & Validation Error */
   --zone-6: #7c4d9b; /* Anaerobic */
 
   /* Layout & Radii */
@@ -81,26 +81,41 @@ h1 {
 hr {
   width: 100%;
   border: none;
-  border-top: 1px solid var(--border-color);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ===================================
+   Forms & Inputs
+   =================================== */
+label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
   box-sizing: border-box;
-  font: inherit; /* Inherits font-family, size, weight, and line-height */
-  
+  font: inherit;
   width: 100%;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border-strong, #d1d5db);
-  border-radius: 6px;
-  
-  /* Removes default iOS/Safari inner shadows and rounded corners */
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   appearance: none;
   -webkit-appearance: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus {
+  outline: none;
+  border-color: var(--marina-navy);
+  box-shadow: 0 0 0 3px rgba(50, 96, 128, 0.18);
+}
+
 input::placeholder {
-  opacity: 1; /* Firefox lowers placeholder opacity by default */
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 button {
@@ -108,24 +123,65 @@ button {
   outline: 0;
   cursor: pointer;
   padding: 0.5rem 1.0rem;
+  font-family: var(--font-ui);
   font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1.25rem;
   vertical-align: middle;
-  border: 2px solid;
+  border: 2px solid var(--marina-navy);
   border-radius: 0.5rem;
-  color: var(--text-main);
-  background-color: var(--primary-bg-color);
-  border-color: var(--secondary-bg-color);
+  color: var(--marina-cream);
+  background-color: var(--marina-navy);
   box-shadow: rgba(27, 31, 35, 0.04) 0px 1px 0px 0px, rgba(255, 255, 255, 0.25) 0px 1px 0px 0px inset;
-  transition: 0.15s ease;
-  transition-property: color, background-color, border-color;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 
   &:hover {
-     background-color: var(--primary-lighter-bg-color);
-     border-color: var(-primary-accent-bg-color);
-     /* font-weight: 800; */
-  
-  }              
+    background-color: #264b65;
+    border-color: #264b65;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px rgba(50, 96, 128, 0.28);
+  }
+}
+
+.container:not(:has(.landing)) {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 28px 24px;
+}
+
+/* Form Validation States */
+.error-banner {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--zone-5);
+  background-color: rgba(201, 64, 64, 0.1);
+  color: var(--zone-5);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.form-group.has-error input,
+.form-group input[aria-invalid="true"] {
+  border-color: var(--zone-5);
+  background-color: rgba(201, 64, 64, 0.04);
+}
+
+.form-group.has-error input:focus,
+.form-group input[aria-invalid="true"]:focus {
+  outline: none;
+  border-color: var(--zone-5);
+  box-shadow: 0 0 0 3px rgba(201, 64, 64, 0.18);
+}
+
+.field-error {
+  display: block;
+  margin-top: 2px;
+  color: var(--zone-5);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 /* ===================================
@@ -143,14 +199,14 @@ button {
 }
 
 .topbar nav {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 1.5em;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 1.5em;
 }
 
 .topbar li {
-    list-style: none;
+  list-style: none;
 }
 
 .topbar strong {
@@ -165,39 +221,62 @@ button {
    Landing
    =================================== */
 .landing {
-    height: 100vh;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+
+  & .landing-content {
     display: grid;
-    grid-template-columns: 1fr 2fr;
+    align-content: start;
+    grid-template-columns: 1fr;
+    margin-top: 90px;
+    padding: 10px 20px;
+  }
 
-    & .landing-content {
-	display: grid;
-	align-content: start;
-	grid-template-columns: 1fr;
-	margin-top: 90px;
-	padding: 10px 20px;
-    }
-
-    & .landing-hero {
-	background-image: url("/images/bryce.png");
-	background-size: cover;
-	background-position: center;
-    }
+  & .landing-hero {
+    background-image: url("/images/bryce.png");
+    background-size: cover;
+    background-position: center;
+  }
 }
 
 .landing form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 1em;
+
+  > p {
+    margin: 0;
     display: flex;
     flex-direction: column;
-    padding: 0.75rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 1em;
-   > p {
-	display: flex;
-	flex-direction: column;
-	gap: 0.25em;
-    }
+    gap: 0.25em;
+  }
 }
 
-/* Telemetry Table (IBM Plex Sans + Tabular Figures) */
+.auth-switch {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+
+  & a {
+    color: var(--marina-navy);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  & a:hover {
+    color: var(--marina-earth);
+  }
+}
+
+/* ===================================
+   Telemetry Table (IBM Plex Sans + Tabular Figures)
+   =================================== */
 .telemetry-table {
   width: 100%;
   border-collapse: collapse;
