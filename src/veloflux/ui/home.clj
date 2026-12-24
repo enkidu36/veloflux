@@ -20,4 +20,4 @@
     [:div.card
      [:h3 "Quick Actions"]
      [:p
-      [:a.btn-primary {:href "/workouts"} "View Workouts"]]]]])
+      [:button.btn-primary {:hx-post "/logout"} "Logout"]]]]])

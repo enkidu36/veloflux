@@ -39,7 +39,9 @@
     [:link {:rel "stylesheet" :href "/css/style.css"}]
     [:script {:src "/js/htmx.min.js" :defer true}]
     [:script {:src "/js/main.js" :defer true}]
-    [:script (h/raw dev-reload/client-script)]]
+    ;; Dev reload watched for changes in files
+    ;; [:script (h/raw dev-reload/client-script)]
+    ]
    [:body
     (header-topbar title)
     [:main.container content]]])

@@ -3,8 +3,10 @@
             [honey.sql :as sql]
             [next.jdbc :as jdbc]
             [next.jdbc.result-set :as rs]
+            [veloflux.auth.db :as db]
             [veloflux.auth.specs :as auth-specs]
             [veloflux.auth.views.landing :as auth]
+            [veloflux.store :refer [app-ctx]]
             [veloflux.http.response :as http]
             [veloflux.ui.layout :as ui]
             [veloflux.validation :as v]
@@ -14,8 +16,6 @@
   (:import [java.time LocalDate]
            [org.postgresql.util PSQLException]))
 
-(defonce current-user (atom nil))
-
 (defn- htmx-request? [req]
   (= "true" (get-in req [:headers "hx-request"])))
 
@@ -24,15 +24,6 @@
     (http/fragment-response panel)
     (http/html-response (ui/page title (auth/landing panel)))))
 
-(defn home [ds]
-  (fn [_req]
-    (if @current-user
-      (let [workouts (wdb/list-recent ds 20)]
-        (http/html-response
-         (ui/page "Dashboard" (workout-views/dashboard-section workouts))))
-      (http/html-response
-       (ui/page "Sign In" (auth/landing (auth/sign-in)))))))
-
 (defn show-login [_ds]
   (fn [req]
     (render-auth req "Sign In" (auth/sign-in))))
@@ -40,9 +31,6 @@
 (defn show-create-profile [_ds]
   (fn [req]
     (render-auth req "Create Profile" (auth/create-profile))))
-
-(def ^:private user-columns
-  [:id [:display-name :name] :email :birthday :current-ftp :weight-kg :max-hr])
 
 (defn handle-login [ds]
   (fn [req]
@@ -54,14 +42,9 @@
                                        auth-specs/error-messages)]
         (http/fragment-response
          (auth/sign-in-form {:values params :errors errors}))
-        (if-let [user (jdbc/execute-one!
-                       ds
-                       (sql/format {:select user-columns
-                                    :from   [:users]
-                                    :where  [:= :email (:email params)]})
-                       {:builder-fn rs/as-unqualified-lower-maps})]
+        (if-let [user (db/find-user-by-email ds params)]
           (do
-            (reset! current-user user)
+            (reset! app-ctx user)
             (http/hx-redirect "/"))
           (http/fragment-response
            (auth/sign-in-form
@@ -79,15 +62,8 @@
         (http/fragment-response
          (auth/create-profile-form {:values params :errors errors}))
         (try
-          (let [user (jdbc/execute-one!
-                      ds
-                      (sql/format {:insert-into :users
-                                   :values      [{:display-name (:name params)
-                                                  :email        (:email params)
-                                                  :birthday     (LocalDate/parse (:birthday params))}]
-                                   :returning   user-columns})
-                      {:builder-fn rs/as-unqualified-lower-maps})]
-            (reset! current-user user)
+          (let [user (db/create-user ds params)]
+            (reset! app-ctx user)
             (http/hx-redirect "/"))
           (catch PSQLException e
             (if (= "23505" (.getSQLState e))
@@ -100,12 +76,13 @@
 
 (defn handle-logout []
   (fn [_req]
-    (reset! current-user nil)
+    (println "handle-logout")
+    (reset! app-ctx nil)
     (http/hx-redirect "/")))
 
 (defn home [ds]
   (fn [_req]
-    (if-let [user @current-user]
+    (if-let [user @app-ctx]
       (let [workouts (wdb/list-recent ds 5)]
         (http/html-response
          (ui/page "Home" (home-ui/home-section user workouts))))
@@ -117,6 +94,6 @@
   [["/"             {:get  {:handler (home ds)}}]
    ["/login"        {:get  {:handler (show-login ds)}
                      :post {:handler (handle-login ds)}}]
+   ["/logout"       {:post {:handler (handle-logout)}}]
    ["/profile/new"  {:get  {:handler (show-create-profile ds)}}]
-   ["/profile/save" {:post {:handler (handle-save-profile ds)}}]
-   ["/logout"       {:post {:handler (handle-logout)}}]])
+   ["/profile/save" {:post {:handler (handle-save-profile ds)}}]])

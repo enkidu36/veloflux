@@ -22,10 +22,12 @@
 (defn stop-pool! [^HikariDataSource ds]
   (when ds (.close ds)))
 
+(def jdbc-opts {:builder-fn rs/as-unqualified-kebab-maps})
+
 (defn query! [ds sql-map]
   (jdbc/execute! ds (sql/format sql-map)
-                 {:builder-fn rs/as-unqualified-kebab-maps}))
+                 jdbc-opts))
 
 (defn query-one! [ds sql-map]
   (jdbc/execute-one! ds (sql/format sql-map)
-                     {:builder-fn rs/as-unqualified-kebab-maps}))
+                     jdbc-opts))
